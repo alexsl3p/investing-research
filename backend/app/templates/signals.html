@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Сигналы — {{ app_name }}{% endblock %}
+{% block content %}
+<h1>Сигналы</h1>
+<p class="muted">Повторяющиеся проблемы, тренды и возможности, замеченные в разных материалах. Уверенность растёт с числом независимых источников.</p>
+<section class="card">
+  <table class="table">
+    <thead><tr><th>Сигнал</th><th>Тип</th><th>Источников</th><th>Упоминаний</th><th>Уверенность</th><th>Первый раз</th><th>Последний раз</th></tr></thead>
+    <tbody>
+    {% for s in signals %}
+    <tr>
+      <td><b>{{ s.title }}</b>{% if s.description %}<div class="muted small">{{ s.description[:200] }}</div>{% endif %}</td>
+      <td><span class="tag">{{ s.type }}</span></td>
+      <td>{{ s.source_count }}</td>
+      <td>{{ s.evidence_count }}</td>
+      <td><div class="confbar"><div style="width: {{ (s.confidence * 100)|int }}%"></div></div> {{ '%.2f'|format(s.confidence) }}</td>
+      <td class="muted">{{ s.first_seen.strftime('%d.%m.%Y') }}</td>
+      <td class="muted">{{ s.last_seen.strftime('%d.%m.%Y') }}</td>
+    </tr>
+    {% else %}<tr><td colspan="7" class="muted">Сигналов пока нет — добавьте несколько материалов на близкие темы.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

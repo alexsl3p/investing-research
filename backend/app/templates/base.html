@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo">🧠 {{ app_name }}</div>
+    <nav>
+      <a href="/" class="{{ 'active' if request.url.path == '/' }}">Dashboard</a>
+      <a href="/items" class="{{ 'active' if request.url.path.startswith('/items') }}">Материалы</a>
+      <a href="/signals" class="{{ 'active' if request.url.path.startswith('/signals') }}">Сигналы</a>
+      <a href="/ideas" class="{{ 'active' if request.url.path.startswith('/ideas') }}">Стартап-идеи</a>
+      <a href="/chat" class="{{ 'active' if request.url.path.startswith('/chat') }}">Чат с памятью</a>
+      <a href="/reports" class="{{ 'active' if request.url.path.startswith('/reports') }}">Отчёты</a>
+      <a href="/settings" class="{{ 'active' if request.url.path.startswith('/settings') }}">Настройки</a>
+    </nav>
+    {% if user %}<div class="sidebar-footer"><a href="/logout">Выйти</a></div>{% endif %}
+  </aside>
+  <main class="content">
+    {% if mock_mode %}
+    <div class="banner warn">⚠️ Работает mock-режим без AI-провайдера: анализ эвристический и помечен как [mock].
+      Добавьте <code>OPENAI_API_KEY</code> или <code>ANTHROPIC_API_KEY</code> в <code>.env</code> для настоящего анализа.</div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ idea.name }} — {{ app_name }}{% endblock %}
+{% block content %}
+<h1>{{ idea.name }}</h1>
+<p class="lead">{{ idea.one_liner }}</p>
+
+<section class="card">
+  {% if score %}
+  <div class="row">
+    <div class="score-big">{{ score.total }}</div>
+    <div>
+      <div>Диапазон: <b>{{ score.low }}–{{ score.high }}</b> (уверенность {{ '%.2f'|format(score.confidence) }})</div>
+      <div>Решение: <b>{{ {'build':'строить','test':'проверить','watch':'наблюдать','reject':'отклонить'}.get(idea.decision, '—') }}</b></div>
+      {% if score.explanation %}<div class="muted small">{{ score.explanation }}</div>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+  <button class="secondary" onclick="rescoreIdea('{{ idea.id }}')">Пересчитать рейтинг (критик + оценка)</button>
+  <span id="rescore-result"></span>
+</section>
+
+<div class="grid2">
+<section class="card">
+  <h2>Описание</h2>
+  <dl class="dl">
+    {% for key, label in [('target_customer','Целевой клиент'),('problem','Проблема'),('current_solution','Текущее решение'),('why_current_bad','Почему текущее плохо'),('proposed_solution','Предлагаемое решение'),('main_scenario','Основной сценарий'),('why_now','Почему сейчас'),('market','Рынок'),('moat','Преимущество'),('revenue_model','Модель дохода'),('first_customers','Первые клиенты'),('mvp','MVP'),('tech_complexity','Сложность'),('legal_risks','Юр. риски'),('launch_cost_usd','Стоимость запуска'),('time_to_prototype','До прототипа'),('time_to_revenue','До выручки'),('failure_probability','Вероятность провала'),('stop_criteria','Критерии остановки')] %}
+      {% if idea.data.get(key) %}<dt>{{ label }}</dt><dd>{{ idea.data[key] }}</dd>{% endif %}
+    {% endfor %}
+    {% if idea.data.get('competitors') %}<dt>Конкуренты</dt><dd>{{ idea.data['competitors']|join(', ') }}</dd>{% endif %}
+    {% if idea.data.get('next_actions') %}<dt>Следующие действия</dt>
+      <dd><ol>{% for a in idea.data['next_actions'] %}<li>{{ a }}</li>{% endfor %}</ol></dd>{% endif %}
+    {% if idea.data.get('source_signals') %}<dt>Сигналы-источники</dt><dd>{{ idea.data['source_signals']|join(', ') }}</dd>{% endif %}
+  </dl>
+</section>
+
+<section class="card">
+  <h2>Критика</h2>
+  {% if idea.critique %}
+  <p>Вердикт критика: <b>{{ {'kill':'убить','weaken':'ослабить','survive':'выдержала'}.get(idea.critique.get('verdict'), idea.critique.get('verdict')) }}</b></p>
+  <h3>Проблемы</h3>
+  <ul>{% for p in idea.critique.get('problems', []) %}<li>{{ p }}</li>{% endfor %}</ul>
+  <h3>Что должно быть правдой</h3>
+  <ul>{% for p in idea.critique.get('what_must_be_true', []) %}<li>{{ p }}</li>{% endfor %}</ul>
+  {% if idea.critique.get('notes') %}<p class="muted">{{ idea.critique['notes'] }}</p>{% endif %}
+  {% else %}<p class="muted">Критика ещё не проводилась.</p>{% endif %}
+</section>
+</div>
+
+{% if score %}
+<section class="card">
+  <h2>Разбор оценки</h2>
+  <table class="table">
+    <thead><tr><th>Критерий</th><th>Вес</th><th>Оценка (0–10)</th><th>Взвешенно</th><th>Обоснование</th></tr></thead>
+    <tbody>
+    {% for key, row in score.breakdown.items() %}
+    <tr><td>{{ row.label }}</td><td>{{ row.weight }}</td><td>{{ row.sub }}</td>
+        <td>{{ row.weighted }}</td><td class="muted small">{{ row.rationale }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if score.penalties %}
+  <h3>Штрафы</h3>
+  <ul>{% for p in score.penalties %}<li><b>−{{ p.points }}</b> {{ p.label }}{% if p.reason %} — <span class="muted">{{ p.reason }}</span>{% endif %}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if history|length > 1 %}
+<section class="card">
+  <h2>История рейтинга</h2>
+  <table class="table">
+    <thead><tr><th>Дата</th><th>Балл</th><th>Диапазон</th><th>Уверенность</th></tr></thead>
+    <tbody>
+    {% for s in history %}
+    <tr><td>{{ s.created_at.strftime('%d.%m.%Y %H:%M') }}</td><td>{{ s.total }}</td>
+        <td>{{ s.low }}–{{ s.high }}</td><td>{{ '%.2f'|format(s.confidence) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

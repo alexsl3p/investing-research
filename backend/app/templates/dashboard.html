@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — {{ app_name }}{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+
+<section class="card">
+  <h2>Добавить материал</h2>
+  <p class="muted">Вставьте ссылку на YouTube-видео, ссылку на статью/новость или сырой текст — тип определится автоматически.</p>
+  <form id="add-form">
+    <textarea id="add-input" rows="4" placeholder="https://youtube.com/watch?v=…  |  https://example.com/article  |  просто текст заметки" required></textarea>
+    <div class="row">
+      <select id="add-kind">
+        <option value="">Тип: автоопределение</option>
+        <option value="video">Видео (YouTube)</option>
+        <option value="article">Статья (URL)</option>
+        <option value="note">Заметка (текст, ссылки не обрабатывать)</option>
+      </select>
+      <button type="submit">Добавить</button>
+      <label class="upload-label">или файл (PDF/txt/md/docx):
+        <input type="file" id="add-file" accept=".pdf,.txt,.md,.docx"></label>
+    </div>
+  </form>
+  <div id="add-result"></div>
+</section>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Статистика</h2>
+    <div class="stats">
+      <div class="stat"><b>{{ total }}</b><span>материалов</span></div>
+      <div class="stat"><b>{{ counts.get('video', 0) }}</b><span>видео</span></div>
+      <div class="stat"><b>{{ counts.get('article', 0) }}</b><span>статей</span></div>
+      <div class="stat"><b>{{ counts.get('note', 0) + counts.get('pdf', 0) }}</b><span>заметок</span></div>
+      <div class="stat"><b>{{ n_ideas }}</b><span>идей</span></div>
+      <div class="stat"><b>${{ '%.2f'|format(month_cost) }}</b><span>расход за месяц</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Задачи обработки</h2>
+    {% if jobs %}
+    <ul class="list">
+      {% for j in jobs %}<li><span class="tag">{{ j.status }}</span> {{ j.kind }}
+        {% if j.stage %}<span class="muted">этап: {{ j.stage }}</span>{% endif %}</li>{% endfor %}
+    </ul>
+    {% else %}<p class="muted">Очередь пуста.</p>{% endif %}
+    {% if errors %}
+    <h3>Ошибки</h3>
+    <ul class="list">
+      {% for e in errors %}<li>✗ <a href="/items/{{ e.id }}">{{ e.title or e.url or 'материал' }}</a>
+        <div class="muted small">{{ e.error }}</div></li>{% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>Топ-3 проекта</h2>
+  {% if top3 %}
+  <div class="top3">
+    {% for t in top3 %}
+    <a class="top3-card" href="/ideas/{{ t.idea_id }}">
+      <div class="top3-role">{{ {'best_balance':'№'+loop.index|string+' Лучший баланс','fast_mvp':'№'+loop.index|string+' Быстрый MVP','asymmetric_bet':'№'+loop.index|string+' Асимметричная ставка'}[t.role] }}</div>
+      <div class="top3-name">{{ t.name }}</div>
+      <div class="score-badge">{{ t.total }} <span class="muted small">({{ t.range[0] }}–{{ t.range[1] }})</span></div>
+      <div class="muted small">{{ t.one_liner }}</div>
+      {% if t.delta is not none %}<div class="small">Δ с прошлого рейтинга: {{ '%+.1f'|format(t.delta) }}</div>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">Идей пока нет. Добавьте материалы и нажмите «Сгенерировать идеи» на странице <a href="/ideas">Стартап-идеи</a>.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Последние материалы</h2>
+  <ul class="list">
+    {% for it in recent %}
+    <li><span class="tag">{{ kind_ru[it.kind] }}</span>
+      <a href="/items/{{ it.id }}">{{ it.title or it.url or '(без названия)' }}</a>
+      <span class="tag status-{{ it.status }}">{{ status_ru[it.status] }}</span></li>
+    {% else %}<li class="muted">Пока пусто — добавьте первый материал выше.</li>{% endfor %}
+  </ul>
+</section>
+
+<section class="card">
+  <h2>Свежие сигналы</h2>
+  <ul class="list">
+    {% for s in signals %}
+    <li><b>{{ s.title }}</b> <span class="muted small">источников: {{ s.source_count }},
+      уверенность: {{ '%.2f'|format(s.confidence) }}</span></li>
+    {% else %}<li class="muted">Сигналов пока нет.</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Чат с памятью — {{ app_name }}{% endblock %}
+{% block content %}
+<h1>Чат с памятью</h1>
+<p class="muted">Вопросы по всем обработанным материалам. Ответы опираются только на базу знаний и содержат ссылки на источники с таймкодами/якорями.</p>
+<section class="card chat-card">
+  <div id="chat-log" class="chat-log"></div>
+  <form id="chat-form" class="chat-form">
+    <input type="text" id="chat-input" placeholder="Например: какие проблемы упоминаются чаще всего?" autocomplete="off" required>
+    <button type="submit">Спросить</button>
+  </form>
+</section>
+{% endblock %}

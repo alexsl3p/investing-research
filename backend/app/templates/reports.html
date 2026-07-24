@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Отчёты — {{ app_name }}{% endblock %}
+{% block content %}
+<h1>Отчёты</h1>
+<section class="card">
+  <button onclick="generateReport()">Сформировать отчёт за 7 дней</button>
+  <div id="report-result"></div>
+</section>
+{% for r in reports %}
+<section class="card">
+  <div class="muted small">{{ r.created_at.strftime('%d.%m.%Y %H:%M') }} · {{ r.kind }}</div>
+  <div class="prose report-md">{{ r.content_md }}</div>
+</section>
+{% else %}
+<section class="card"><p class="muted">Отчётов пока нет.</p></section>
+{% endfor %}
+{% endblock %}

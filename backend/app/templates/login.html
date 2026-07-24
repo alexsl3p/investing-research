@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вход — {{ app_name }}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="login-body">
+  <form class="login-card" method="post" action="/login">
+    <h1>🧠 {{ app_name }}</h1>
+    <p class="muted">Персональный AI-исследователь: видео, статьи и заметки → знания, сигналы и стартап-идеи.</p>
+    {% if error %}<div class="banner error">{{ error }}</div>{% endif %}
+    <input type="hidden" name="next" value="{{ request.query_params.get('next', '/') }}">
+    <input type="password" name="password" placeholder="Пароль (APP_PASSWORD из .env)" autofocus required>
+    <button type="submit">Войти</button>
+  </form>
+</body>
+</html>

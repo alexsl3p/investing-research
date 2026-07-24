@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title or 'Материал' }} — {{ app_name }}{% endblock %}
+{% block content %}
+<h1><span class="tag">{{ kind_ru[item.kind] }}</span> {{ item.title or '(без названия)' }}</h1>
+
+<section class="card">
+  <div class="meta-grid">
+    {% if item.url %}<div><b>Ссылка:</b> <a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">{{ item.url }}</a></div>{% endif %}
+    {% if item.source_name %}<div><b>Источник:</b> {{ item.source_name }}</div>{% endif %}
+    {% if item.author %}<div><b>Автор:</b> {{ item.author }}</div>{% endif %}
+    {% if item.published_at %}<div><b>Опубликовано:</b> {{ item.published_at.strftime('%d.%m.%Y') }}</div>{% endif %}
+    <div><b>Добавлено:</b> {{ item.added_at.strftime('%d.%m.%Y %H:%M') }}</div>
+    {% if item.language %}<div><b>Язык:</b> {{ item.language }}</div>{% endif %}
+    <div><b>Статус:</b> <span class="tag status-{{ item.status }}">{{ status_ru[item.status] }}</span></div>
+    <div><b>Доверие к источнику:</b> {{ '%.1f'|format(item.trust_level) }}</div>
+    <div><b>Стоимость обработки:</b> ${{ '%.4f'|format(cost) }}</div>
+    {% if item.meta.get('context') %}<div><b>Контекст пользователя:</b> {{ item.meta['context'] }}</div>{% endif %}
+    {% if item.meta.get('date_note') %}<div class="muted">{{ item.meta['date_note'] }}</div>{% endif %}
+  </div>
+  {% if item.error %}<div class="banner error">{{ item.error }}</div>{% endif %}
+  <button class="secondary" onclick="reprocessItem('{{ item.id }}')">Повторный анализ</button>
+  <span id="reprocess-result"></span>
+</section>
+
+{% if item.summary %}
+<section class="card"><h2>Конспект</h2><p>{{ item.summary }}</p></section>
+{% endif %}
+{% if item.analysis %}
+<section class="card"><h2>Аналитический разбор</h2><div class="prose">{{ item.analysis }}</div></section>
+{% endif %}
+
+{% if claims %}
+<section class="card">
+  <h2>Извлечённые знания ({{ claims|length }})</h2>
+  <table class="table">
+    <thead><tr><th>Тип</th><th>Формулировка</th><th>Тема</th><th>Статус / stance</th></tr></thead>
+    <tbody>
+    {% for c in claims %}
+    <tr>
+      <td><span class="tag type-{{ c.type }}">{{ c.type }}</span></td>
+      <td>{{ c.text }}{% if c.business_relevance %}<div class="muted small">💡 {{ c.business_relevance }}</div>{% endif %}</td>
+      <td class="muted">{{ c.topic or '—' }}</td>
+      <td class="muted small">{{ c.verification_status }}<br>{{ c.stance }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+{% if segments %}
+<section class="card">
+  <h2>{% if item.kind == 'video' %}Транскрипт (по блокам, с таймкодами){% else %}Текст (по блокам, с якорями){% endif %}</h2>
+  {% for s in segments %}
+  <div class="segment">
+    <div class="segment-head">
+      {% if s.locator %}<span class="locator">{{ s.locator }}</span>{% endif %}
+      <b>{{ s.title or 'Блок ' + (s.idx + 1)|string }}</b>
+    </div>
+    <p class="muted">{{ s.text }}</p>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

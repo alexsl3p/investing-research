@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Настройки — {{ app_name }}{% endblock %}
+{% block content %}
+<h1>Настройки</h1>
+
+<div class="grid2">
+<section class="card">
+  <h2>Профиль и режим</h2>
+  <form id="settings-form">
+    <label>Режим обработки
+      <select id="set-mode">
+        <option value="economy" {{ 'selected' if prefs.mode == 'economy' }}>economy — дёшево, простые модели</option>
+        <option value="balanced" {{ 'selected' if prefs.mode == 'balanced' }}>balanced — дешёвые этапы + умный синтез</option>
+        <option value="deep" {{ 'selected' if prefs.mode == 'deep' }}>deep research — максимум качества</option>
+      </select>
+    </label>
+    <label>Интересы (через запятую)
+      <input type="text" id="set-interests" value="{{ (prefs.interests or {}).get('topics', [])|join(', ') }}" placeholder="AI, автоматизация, финансы"></label>
+    <label>Навыки (через запятую)
+      <input type="text" id="set-skills" value="{{ (prefs.skills or {}).get('list', [])|join(', ') }}" placeholder="python, продажи, ML"></label>
+    <label>Регион <input type="text" id="set-region" value="{{ prefs.region or '' }}" placeholder="Эстония / EU"></label>
+    <label>Бюджет на запуск, $ <input type="number" id="set-budget" value="{{ prefs.budget_usd or '' }}" min="0"></label>
+    <label>Месячный лимит расходов на AI, $ <input type="number" id="set-limit" value="{{ prefs.monthly_cost_limit_usd }}" min="1"></label>
+    <button type="submit">Сохранить</button>
+    <span id="settings-result"></span>
+  </form>
+</section>
+
+<section class="card">
+  <h2>AI-провайдер</h2>
+  <p>LLM: <b>{{ provider }}</b> · Embeddings: <b>{{ embedding_provider }}</b></p>
+  <p class="muted small">Провайдер выбирается по ключам в <code>.env</code> (OPENAI_API_KEY / ANTHROPIC_API_KEY)
+    или явно через AI_PROVIDER. Ключи хранятся только в окружении и никогда — в базе или репозитории.</p>
+  <h2>Расходы</h2>
+  <div class="stats">
+    <div class="stat"><b>${{ '%.3f'|format(day_cost) }}</b><span>сегодня</span></div>
+    <div class="stat"><b>${{ '%.3f'|format(month_cost) }}</b><span>за месяц</span></div>
+    <div class="stat"><b>${{ '%.0f'|format(prefs.monthly_cost_limit_usd) }}</b><span>лимит/мес</span></div>
+  </div>
+  <table class="table">
+    <thead><tr><th>Этап</th><th>Вызовов</th><th>Стоимость</th></tr></thead>
+    <tbody>
+    {% for stage, cost, n in by_stage %}
+    <tr><td>{{ stage }}</td><td>{{ n }}</td><td>${{ '%.4f'|format(cost) }}</td></tr>
+    {% else %}<tr><td colspan="3" class="muted">AI-вызовов ещё не было.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+</div>
+{% endblock %}

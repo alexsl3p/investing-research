@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Стартап-идеи — {{ app_name }}{% endblock %}
+{% block content %}
+<h1>Стартап-идеи</h1>
+<section class="card">
+  <button onclick="generateIdeas()">Сгенерировать идеи</button>
+  <span class="muted">Идеи создаются из накопленных сигналов и проблем, проходят критика и получают объяснимый рейтинг 0–100.</span>
+  <div id="generate-result"></div>
+</section>
+
+{% if top3 %}
+<section class="card">
+  <h2>Топ-3</h2>
+  <div class="top3">
+    {% for t in top3 %}
+    <a class="top3-card" href="/ideas/{{ t.idea_id }}">
+      <div class="top3-role">{{ {'best_balance':'№'+loop.index|string+' Лучший баланс','fast_mvp':'№'+loop.index|string+' Быстрый MVP','asymmetric_bet':'№'+loop.index|string+' Асимметричная ставка'}[t.role] }}</div>
+      <div class="top3-name">{{ t.name }}</div>
+      <div class="score-badge">{{ t.total }} <span class="muted small">({{ t.range[0] }}–{{ t.range[1] }})</span></div>
+      <div class="muted small">{{ t.why }}</div>
+      <div class="small">Решение: <b>{{ t.decision_ru or '—' }}</b></div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Все идеи (по рейтингу)</h2>
+  <table class="table">
+    <thead><tr><th>Идея</th><th>Балл</th><th>Диапазон</th><th>Уверенность</th><th>Решение</th></tr></thead>
+    <tbody>
+    {% for i in ideas %}
+    {% set sc = i.scores[0] if i.scores else none %}
+    <tr>
+      <td><a href="/ideas/{{ i.id }}"><b>{{ i.name }}</b></a><div class="muted small">{{ i.one_liner }}</div></td>
+      <td>{% if sc %}<span class="score-badge">{{ sc.total }}</span>{% else %}—{% endif %}</td>
+      <td class="muted">{% if sc %}{{ sc.low }}–{{ sc.high }}{% else %}—{% endif %}</td>
+      <td class="muted">{% if sc %}{{ '%.2f'|format(sc.confidence) }}{% else %}—{% endif %}</td>
+      <td>{{ {'build':'строить','test':'проверить','watch':'наблюдать','reject':'отклонить'}.get(i.decision, '—') }}</td>
+    </tr>
+    {% else %}<tr><td colspan="5" class="muted">Идей пока нет.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

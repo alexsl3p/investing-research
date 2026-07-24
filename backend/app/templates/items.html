@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Материалы — {{ app_name }}{% endblock %}
+{% block content %}
+<h1>Материалы</h1>
+<div class="filters">
+  <a href="/items" class="chip {{ 'active' if not kind }}">Все</a>
+  <a href="/items?kind=video" class="chip {{ 'active' if kind == 'video' }}">Видео</a>
+  <a href="/items?kind=article" class="chip {{ 'active' if kind == 'article' }}">Статьи</a>
+  <a href="/items?kind=note" class="chip {{ 'active' if kind == 'note' }}">Заметки</a>
+  <a href="/items?kind=pdf" class="chip {{ 'active' if kind == 'pdf' }}">Документы</a>
+</div>
+<section class="card">
+  <table class="table">
+    <thead><tr><th>Тип</th><th>Название</th><th>Источник</th><th>Дата</th><th>Статус</th></tr></thead>
+    <tbody>
+    {% for it in items %}
+    <tr>
+      <td><span class="tag">{{ kind_ru[it.kind] }}</span></td>
+      <td><a href="/items/{{ it.id }}">{{ it.title or it.url or '(без названия)' }}</a></td>
+      <td class="muted">{{ it.source_name or '—' }}</td>
+      <td class="muted">{{ it.published_at.strftime('%d.%m.%Y') if it.published_at else it.added_at.strftime('%d.%m.%Y') }}</td>
+      <td><span class="tag status-{{ it.status }}">{{ status_ru[it.status] }}</span></td>
+    </tr>
+    {% else %}<tr><td colspan="5" class="muted">Пусто. Добавьте материал на Dashboard.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
